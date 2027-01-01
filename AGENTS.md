@@ -1,5 +1,11 @@
 # AGENTS.md — TerraForge Studios
 
+## Mandatory repository synchronization
+
+- At the beginning of every task, before planning or editing, Codex MUST check the repository and working tree with `git status`, then run `git pull origin main` from the repository root to synchronize with GitHub.
+- Read the updated root AGENTS.md after the pull and follow its latest instructions.
+- If the working tree has uncommitted changes that could conflict, the current branch is not main, or the pull fails, stop and report the blocker. Do not discard changes, force a reset, or merge unrelated branches without Augustine's approval.
+
 ## Mandatory webpage verification
 
 1. After every change, the agent MUST check the affected webpage three separate times in a browser. Reload or reopen the page for each check and verify that the intended functionality works, the page renders correctly, and there are no relevant browser console errors.
