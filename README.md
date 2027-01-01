@@ -9,28 +9,28 @@
 
 ---
 
-TerraForge Studios is an independent game development project led by Augustine. The studio makes room for curiosity through play. Discover how the world works by exploring landscapes, making strategic choices, and experimenting with living systems.
+TerraForge Studios is an independent game development project founded by Augustine. Our games invite players to discover how natural and human systems work through exploration, experimentation, and play. All three projects are in early development, with small playable prototypes as the first goal.
 
 ## Rock Collector
 
-**Exploration and collection** · *Game concept*
+**2D top-down exploration and collection** · **Pixel art**
 
-Explore forests, mountains, caves, deserts, and coastlines in search of real rocks, minerals, crystals, and fossils. Identify your finds, record them in a collection book, upgrade your equipment, and build a geological museum around your discoveries.
+Search forests, mountains, caves, deserts, and coastlines for real rocks, minerals, crystals, and fossils. Identify your finds, log them in a collection book, upgrade your equipment, and build a geological museum around your discoveries.
 
-A historical Three.js voxel prototype explored first-person movement and mining. The current repository documents the game concept. [Visit the Rock Collector repository](https://github.com/AugustineCoder30003/rock-collector).
+**Prototype goal:** Explore one small map, collect specimens, and record them in a basic collection book. The engine is still to be chosen. [Rock Collector repository](https://github.com/AugustineCoder30003/rock-collector)
 
 ## World Conquest
 
-**Turn-based grand strategy** · *Game concept*
+**Real-time territorial grand strategy** · **2D map**
 
-Guide a nation through diplomacy, economic development, technological research, and territorial conflict. Build influence through trade and alliances, invest in peaceful development, or pursue expansion.
+Lead a nation across a continuously changing map, inspired by the readable borders and real-time expansion of Territorial.io. Gather resources, expand into neutral land, and decide where to defend or compete. The longer-term design includes trade, alliances, economic development, and technology research.
+
+**Prototype goal:** Build one map with several nations, neutral territory, resource accumulation, and borders that change in real time. The engine is still to be chosen.
 
 ## BioLab
 
-**3D evolution simulation** · *Game concept*
+**3D evolution simulation** · **Three.js**
 
-Observe populations change across generations as inherited variation, mutation, and environmental conditions affect survival and reproduction. Explore how different habitats shape adaptation and how interactions between organisms give rise to ecosystems.
+Start with simple single-celled organisms and observe how inheritance, mutation, and natural selection shape populations over generations. As habitats and resources change, traits that help in one environment can carry a cost in another.
 
----
-
-This repository is the home of the studio overview and game portfolio.
+**Prototype goal:** Follow one population as it feeds, reproduces, and passes on traits. Three.js will render the 3D world, with an independent simulation handling organism behavior and evolution.
