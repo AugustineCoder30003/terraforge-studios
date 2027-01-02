@@ -16,7 +16,7 @@
   @keyframes blink { 50% { opacity: .4 } }
   @media (prefers-reduced-motion: reduce) { .player { animation: none } }
 </style>
-<canvas aria-label="Overhead view of a centered player pixel in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
+<canvas aria-label="Overhead view of a centered square player in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
 <div class="player" aria-hidden="true"></div>
 <script>
   const canvas = document.querySelector('canvas');
@@ -87,13 +87,13 @@
     canvas.height = Math.ceil(innerHeight / scale);
     canvas.style.width = canvas.width * scale + 'px';
     canvas.style.height = canvas.height * scale + 'px';
-    // Align the marker to exactly one cell on the canvas pixel grid.
+    // Center a 3x3 marker on the player cell.
     const marker = document.querySelector('.player');
-    marker.style.width = scale + 'px';
+    marker.style.width = 3 * scale + 'px';
     centerX = Math.floor(innerWidth / (2 * scale));
     centerY = Math.floor(innerHeight / (2 * scale));
-    marker.style.left = centerX * scale + 'px';
-    marker.style.top = centerY * scale + 'px';
+    marker.style.left = (centerX - 1) * scale + 'px';
+    marker.style.top = (centerY - 1) * scale + 'px';
     ctx.imageSmoothingEnabled = false;
     draw();
   }
