@@ -8,13 +8,7 @@
   canvas { display: block; image-rendering: pixelated }
   .player {
     position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: clamp(10px, 2vmin, 18px);
     aspect-ratio: 1;
-    border-radius: 50%;
-    border: 2px solid #28202a;
     background: #ff473d;
     pointer-events: none;
     animation: blink 1.4s ease-in-out infinite;
@@ -22,7 +16,7 @@
   @keyframes blink { 50% { opacity: .4 } }
   @media (prefers-reduced-motion: reduce) { .player { animation: none } }
 </style>
-<canvas aria-label="Overhead view of a centered player dot in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
+<canvas aria-label="Overhead view of a centered player pixel in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
 <div class="player" aria-hidden="true"></div>
 <script>
   const canvas = document.querySelector('canvas');
@@ -86,19 +80,27 @@
       if (colors[key]) rect(x + i, y + j, 1, 1, colors[key]);
     }));
   }
+  let centerX, centerY;
   function resize() {
     const scale = Math.max(1, Math.floor(Math.min(innerWidth, innerHeight) / 128));
     canvas.width = Math.ceil(innerWidth / scale);
     canvas.height = Math.ceil(innerHeight / scale);
     canvas.style.width = canvas.width * scale + 'px';
     canvas.style.height = canvas.height * scale + 'px';
+    // Align the marker to exactly one cell on the canvas pixel grid.
+    const marker = document.querySelector('.player');
+    marker.style.width = scale + 'px';
+    centerX = Math.floor(innerWidth / (2 * scale));
+    centerY = Math.floor(innerHeight / (2 * scale));
+    marker.style.left = centerX * scale + 'px';
+    marker.style.top = centerY * scale + 'px';
     ctx.imageSmoothingEnabled = false;
     draw();
   }
 
   function draw() {
-    const cx = Math.floor(canvas.width / 2) - Math.round(player.x);
-    const cy = Math.floor(canvas.height / 2) - Math.round(player.y);
+    const cx = centerX - Math.round(player.x);
+    const cy = centerY - Math.round(player.y);
     ctx.setTransform(1, 0, 0, 1, cx, cy);
     rect(-cx, -cy, canvas.width, canvas.height, '#81b65e');
 
