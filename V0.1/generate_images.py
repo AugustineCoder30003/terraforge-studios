@@ -60,41 +60,9 @@ def rock_collector():
 
 
 def world_conquest():
-    image = Image.new("RGB", (CANVAS_SIZE, CANVAS_SIZE), "#173b60")
-    draw = ImageDraw.Draw(image)
-    for x, y in ((3, 12), (18, 3), (48, 8), (55, 18), (3, 40), (22, 52),
-                 (47, 56), (51, 45), (7, 57), (35, 60), (56, 34)):
-        draw.line((x, y, x + 4, y), "#2b577d")
-        draw.line((x + 2, y + 2, x + 5, y + 2), "#234c71")
-
-    coast = [(8, 20), (10, 14), (17, 12), (21, 6), (28, 8), (31, 13),
-             (37, 12), (41, 16), (48, 15), (54, 21), (50, 26), (53, 31),
-             (45, 34), (43, 41), (35, 43), (28, 50), (21, 46), (19, 40),
-             (11, 39), (7, 33), (12, 28), (6, 25)]
-    draw.polygon([(x + 1, y + 2) for x, y in coast], "#356b83")
-    colors = ("#7d9949", "#d5a555", "#bd6962", "#69a39b", "#8879a8")
-    territories = [
-        [*coast[:6], (31, 22), (24, 25), (17, 26), coast[-2], coast[-1]],
-        [*coast[5:11], (41, 27), (35, 25), (31, 22)],
-        [*coast[10:15], (33, 34), (35, 25), (41, 27)],
-        [*coast[14:19], (23, 33), (29, 33), (33, 34)],
-        [*coast[18:], (17, 26), (24, 25), (31, 22), (35, 25), (33, 34),
-         (29, 33), (23, 33)],
-    ]
-    draw.polygon(coast, colors[-1])
-    for points, color in zip(territories, colors):
-        draw.polygon(points, color, outline="#273d3c")
-    draw.line(coast + [coast[0]], "#d1c18e")
-    draw.polygon([(48, 44), (54, 41), (58, 46), (57, 51), (52, 52), (49, 49)],
-                 "#69a39b", outline="#d1c18e")
-    draw.polygon([(9, 46), (12, 45), (15, 49), (13, 52), (8, 50)],
-                 "#8879a8", outline="#d1c18e")
-    for x, y, color in ((21, 17, "#d4ef91"), (40, 22, "#fff0a3"),
-                        (43, 32, "#ffd2a8"), (26, 41, "#c3f7e3"), (20, 30, "#efcef5")):
-        draw.line((x, y - 5, x, y + 1), "#233737")
-        draw.rectangle((x + 1, y - 5, x + 4, y - 3), color)
-        draw.point((x + 1, y + 1), "#263535")
-    return image
+    image_path = Path(__file__).resolve().parent / "world-conquest.webp"
+    image = Image.open(image_path).convert("RGB")
+    return image.resize((CANVAS_SIZE, CANVAS_SIZE), Image.Resampling.NEAREST)
 
 
 def biolab():
