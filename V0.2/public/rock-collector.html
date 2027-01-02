@@ -6,13 +6,28 @@
 <style>
   body { margin: 0; background: #426d47; overflow: hidden }
   canvas { display: block; image-rendering: pixelated }
+  .player {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(10px, 2vmin, 18px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #28202a;
+    background: #ff473d;
+    pointer-events: none;
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: .4 } }
+  @media (prefers-reduced-motion: reduce) { .player { animation: none } }
 </style>
-<canvas aria-label="Overhead view of an explorer in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
+<canvas aria-label="Overhead view of a centered player dot in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
+<div class="player" aria-hidden="true"></div>
 <script>
   const canvas = document.querySelector('canvas');
   const ctx = canvas.getContext('2d');
-  // Fixed orthographic camera. World X points right and Y points down.
-  const camera = { x: 0, y: 0 };
+  // Follow the player on whole pixels. World X points right and Y points down.
   const player = { x: 0, y: 0 };
   const held = new Set();
   const arrows = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
@@ -82,13 +97,9 @@
   }
 
   function draw() {
-    const cx = Math.floor(canvas.width / 2) - camera.x;
-    const cy = Math.floor(canvas.height / 2) - camera.y;
+    const cx = Math.floor(canvas.width / 2) - Math.round(player.x);
+    const cy = Math.floor(canvas.height / 2) - Math.round(player.y);
     ctx.setTransform(1, 0, 0, 1, cx, cy);
-    const limitX = Math.max(0, cx - 9);
-    const limitY = Math.max(0, cy - 8);
-    player.x = Math.max(-limitX, Math.min(limitX, player.x));
-    player.y = Math.max(-limitY, Math.min(limitY, player.y));
     rect(-cx, -cy, canvas.width, canvas.height, '#81b65e');
 
     // Keep the same markings in world space on resize.
@@ -118,25 +129,6 @@
       rect(x + 13, y + 6, 4, 3, '#435856');
       rect(x + 13, y + 6, 3, 2, '#bdcbc0');
     }
-    sprite(Math.round(player.x) - 9, Math.round(player.y) - 8, [
-      '.....oooooooo.....',
-      '....obbbbbbbbo....',
-      '...oblllllllbbo...',
-      '...obboooooobbo...',
-      '..ooooyyyyyyoooo..',
-      '.otoyyhhhhyyyyoto.',
-      'oootyhyyyyyyyytooo',
-      'osoyhyyyyyyyyyyoso',
-      'osoyhyyyyyyyyyyoso',
-      '.ooyyyyyyyyyyyyoo.',
-      '..oyybbbbbbbbyyo..',
-      '..oyybbbbbbbbyyo..',
-      '...oyyyyyyyyyyo...',
-      '....ooyyyyyyoo....',
-      '.....offffffo.....',
-      '......oooooo......'
-    ], {o:'#30343b',b:'#99502e',l:'#df8444',y:'#f5b636',h:'#ffe689',
-        t:'#29878b',s:'#efad78',f:'#ffce94'});
   }
   window.addEventListener('resize', resize);
   resize();
