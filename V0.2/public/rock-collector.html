@@ -29,13 +29,37 @@
   let frame = null;
   let lastTime = 0;
 
+  // World-space solid rows, rebuilt with the visible scenery each frame.
+  const solids = [];
+  function blockRows(x, y, rows, first = 0) {
+    for (let i = first; i < rows.length; i++) {
+      const row = rows[i];
+      solids.push({left: x + row.search(/[^.]/), right: x + row.replace(/\.+$/, '').length - 1, y: y + i});
+    }
+  }
+
+  function blocked(x, y) {
+    // The player occupies a 3x3 square around its rounded world position.
+    const px = Math.round(x), py = Math.round(y);
+    return solids.some(row => Math.abs(row.y - py) <= 1 &&
+      px + 1 >= row.left && px - 1 <= row.right);
+  }
+
   function move(distance) {
     const dx = held.has('ArrowRight') - held.has('ArrowLeft');
     const dy = held.has('ArrowDown') - held.has('ArrowUp');
     const length = Math.hypot(dx, dy);
     if (!length) return;
-    player.x += dx * distance / length;
-    player.y += dy * distance / length;
+    // Substeps prevent skipping thin obstacles. Separate axes allow sliding.
+    const steps = Math.ceil(distance);
+    if (!steps) return;
+    const step = distance / (length * steps);
+    for (let i = 0; i < steps; i++) {
+      const x = player.x + dx * step;
+      const y = player.y + dy * step;
+      if (dx && !blocked(x, player.y)) player.x = x;
+      if (dy && !blocked(player.x, y)) player.y = y;
+    }
     draw();
   }
 
@@ -171,6 +195,7 @@
   ];
   function drawTree(x, y, evergreen) {
     const rows = evergreen ? pine : oak;
+    blockRows(x, y, rows, rows.length - 4);
     rect(x + 2, y + rows.length - 4, 14, 3, '#629549');
     rect(x + 4, y + rows.length - 1, 9, 1, '#629549');
     sprite(x, y, rows, {
@@ -182,6 +207,7 @@
   }
 
   function draw() {
+    solids.length = 0;
     const cx = centerX - Math.round(player.x);
     const cy = centerY - Math.round(player.y);
     ctx.setTransform(1, 0, 0, 1, cx, cy);
@@ -209,6 +235,8 @@
       'ohmmmmmmmoo', 'ommmmmmmsso', '.ossssssoo.', '..oooooo...'
     ];
     function drawRock(x, y) {
+      blockRows(x, y, stone);
+      for (let i = 6; i <= 8; i++) solids.push({left: x + 13, right: x + 16, y: y + i});
       rect(x, y + 5, 12, 4, '#578746');
       sprite(x, y, stone, {o:'#36494b',h:'#d5ded2',m:'#92a4a4',s:'#5b727c'});
       rect(x + 13, y + 6, 4, 3, '#435856');
