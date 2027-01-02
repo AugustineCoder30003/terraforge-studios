@@ -125,11 +125,27 @@
       '...ooooo...', '..ohhhhhoo.', '.ohhhmmmmo.', 'ohhmmmmmmmo',
       'ohmmmmmmmoo', 'ommmmmmmsso', '.ossssssoo.', '..oooooo...'
     ];
-    for (const [x,y] of [[-42,-30],[27,21],[37,-39],[-27,35],[-81,11],[74,-12]]) {
+    function drawRock(x, y) {
       rect(x, y + 5, 12, 4, '#578746');
       sprite(x, y, stone, {o:'#36494b',h:'#d5ded2',m:'#92a4a4',s:'#5b727c'});
       rect(x + 13, y + 6, 4, 3, '#435856');
       rect(x + 13, y + 6, 3, 2, '#bdcbc0');
+    }
+
+    const startingRocks = [[-42,-30],[27,21],[37,-39],[-27,35],[-81,11],[74,-12]];
+    for (const [x, y] of startingRocks) drawRock(x, y);
+
+    // Stable offsets per world cell keep rocks in place when revisiting.
+    const cell = 52;
+    for (let row = Math.floor(-cy / cell); row * cell < canvas.height - cy; row++) {
+      for (let col = Math.floor(-cx / cell); col * cell < canvas.width - cx; col++) {
+        const seed = Math.abs(Math.floor(Math.sin(col * 127.1 + row * 311.7) * 1000003));
+        const x = col * cell + 4 + seed % 28;
+        const y = row * cell + 4 + (seed >> 7) % 36;
+        if (Math.abs(x) < 67 && Math.abs(y) < 48) continue;
+        if (startingRocks.some(([sx, sy]) => Math.abs(x - sx) < 23 && Math.abs(y - sy) < 16)) continue;
+        drawRock(x, y);
+      }
     }
   }
   window.addEventListener('resize', resize);
