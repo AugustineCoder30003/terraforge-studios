@@ -31,8 +31,8 @@
 
   // World-space solid rows, rebuilt with the visible scenery each frame.
   const solids = [];
-  function blockRows(x, y, rows, first = 0) {
-    for (let i = first; i < rows.length; i++) {
+  function blockRows(x, y, rows) {
+    for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
       solids.push({left: x + row.search(/[^.]/), right: x + row.replace(/\.+$/, '').length - 1, y: y + i});
     }
@@ -195,7 +195,7 @@
   ];
   function drawTree(x, y, evergreen) {
     const rows = evergreen ? pine : oak;
-    blockRows(x, y, rows, rows.length - 4);
+    blockRows(x, y, rows);
     rect(x + 2, y + rows.length - 4, 14, 3, '#629549');
     rect(x + 4, y + rows.length - 1, 9, 1, '#629549');
     sprite(x, y, rows, {
