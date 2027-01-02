@@ -132,13 +132,15 @@
       rect(x + 13, y + 6, 3, 2, '#bdcbc0');
     }
 
-    const startingRocks = [[-42,-30],[27,21],[37,-39],[-27,35],[-81,11],[74,-12]];
+    const startingRocks = [[-42,-30],[27,21],[37,-39]];
     for (const [x, y] of startingRocks) drawRock(x, y);
 
     // Stable offsets per world cell keep rocks in place when revisiting.
     const cell = 52;
     for (let row = Math.floor(-cy / cell); row * cell < canvas.height - cy; row++) {
       for (let col = Math.floor(-cx / cell); col * cell < canvas.width - cx; col++) {
+        // Skip alternating cells so the remaining rocks keep their original positions.
+        if ((row + col) % 2 !== 0) continue;
         const seed = Math.abs(Math.floor(Math.sin(col * 127.1 + row * 311.7) * 1000003));
         const x = col * cell + 4 + seed % 28;
         const y = row * cell + 4 + (seed >> 7) % 36;
