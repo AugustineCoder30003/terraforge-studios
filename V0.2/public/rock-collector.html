@@ -16,7 +16,7 @@
   @keyframes blink { 50% { opacity: .4 } }
   @media (prefers-reduced-motion: reduce) { .player { animation: none } }
 </style>
-<canvas aria-label="Overhead view of a centered square player in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
+<canvas aria-label="Overhead view of a centered square player in a grassy clearing with trees and scattered rocks. Use arrow keys to move."></canvas>
 <div class="player" aria-hidden="true"></div>
 <script>
   const canvas = document.querySelector('canvas');
@@ -98,6 +98,59 @@
     draw();
   }
 
+  const pine = [
+    '.......oo.......',
+    '......ohho......',
+    '......ohmo......',
+    '.....ohhmmo.....',
+    '....ohhmmmdo....',
+    '...ohhmmmdddo...',
+    '....omdddddo....',
+    '...ohhmmmdddo...',
+    '..ohhmmmmdddso..',
+    '.ohhmmmddddsso..',
+    '...omdddssso....',
+    '..ohhmmmdddso...',
+    '.ohhmmmmddddso..',
+    'ohhmmmmddddssso.',
+    'ommmddddsssssso.',
+    '.oossssssssooo..',
+    '...oooobbooo....',
+    '......obto......',
+    '......obto......',
+    '......oooo......'
+  ];
+  const oak = [
+    '......oooo......',
+    '....oohhhmoo....',
+    '..oohhhhmmmmoo..',
+    '.ohhhmmmhmmmmo..',
+    '.ohhmmmmmmmdmmo.',
+    'ohhmmmddmmmmmdo.',
+    'ohmmmdmmhhmmmddo',
+    'ommdmmhhmmmmdddo',
+    'odmmmhmmmmdddsoo',
+    '.ommmmmdddmdsso.',
+    '.oddmmdddmmddso.',
+    '..osdddddddssso.',
+    '...oossssssoo...',
+    '.....oobtoo.....',
+    '......obto......',
+    '.....oobtoo.....',
+    '.....oooooo.....'
+  ];
+  function drawTree(x, y, evergreen) {
+    const rows = evergreen ? pine : oak;
+    rect(x + 2, y + rows.length - 4, 14, 3, '#629549');
+    rect(x + 4, y + rows.length - 1, 9, 1, '#629549');
+    sprite(x, y, rows, {
+      o:'#1c4936', s:'#20573c', b:'#b37a47', t:'#704329',
+      h: evergreen ? '#7cc976' : '#b5db53',
+      m: evergreen ? '#389762' : '#72b638',
+      d: evergreen ? '#217351' : '#41913e'
+    });
+  }
+
   function draw() {
     const cx = centerX - Math.round(player.x);
     const cy = centerY - Math.round(player.y);
@@ -139,9 +192,17 @@
     const cell = 52;
     for (let row = Math.floor(-cy / cell); row * cell < canvas.height - cy; row++) {
       for (let col = Math.floor(-cx / cell); col * cell < canvas.width - cx; col++) {
-        // Skip alternating cells so the remaining rocks keep their original positions.
-        if ((row + col) % 2 !== 0) continue;
         const seed = Math.abs(Math.floor(Math.sin(col * 127.1 + row * 311.7) * 1000003));
+        // Trees occupy alternate cells, with padding to keep sprites inside each cell.
+        if ((row + col) % 2 !== 0) {
+          const tx = col * cell + 5 + seed % 25;
+          const ty = row * cell + 4 + (seed >> 6) % 24;
+          if (!startingRocks.some(([sx, sy]) =>
+            tx < sx + 20 && tx + 19 > sx && ty < sy + 12 && ty + 23 > sy)) {
+            drawTree(tx, ty, (seed & 1) === 0);
+          }
+          continue;
+        }
         const x = col * cell + 4 + seed % 28;
         const y = row * cell + 4 + (seed >> 7) % 36;
         if (Math.abs(x) < 67 && Math.abs(y) < 48) continue;
