@@ -7,33 +7,88 @@
   body { margin: 0; background: #426d47; overflow: hidden }
   canvas { display: block; image-rendering: pixelated }
 </style>
-<canvas aria-label="Overhead view of an explorer in a grassy clearing with scattered rocks"></canvas>
+<canvas aria-label="Overhead view of an explorer in a grassy clearing with scattered rocks. Use arrow keys to move."></canvas>
 <script>
   const canvas = document.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   // Fixed orthographic camera. World X points right and Y points down.
   const camera = { x: 0, y: 0 };
+  const player = { x: 0, y: 0 };
+  const held = new Set();
+  const arrows = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
+  const speed = 48; // World pixels per second.
+  let frame = null;
+  let lastTime = 0;
+
+  function move(distance) {
+    const dx = held.has('ArrowRight') - held.has('ArrowLeft');
+    const dy = held.has('ArrowDown') - held.has('ArrowUp');
+    const length = Math.hypot(dx, dy);
+    if (!length) return;
+    player.x += dx * distance / length;
+    player.y += dy * distance / length;
+    draw();
+  }
+
+  function tick(now) {
+    const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+    move(speed * dt);
+    frame = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    held.clear();
+    cancelAnimationFrame(frame);
+    frame = null;
+  }
+
+  window.addEventListener('keydown', event => {
+    if (!arrows.has(event.key) || event.altKey || event.metaKey || event.ctrlKey) return;
+    event.preventDefault();
+    if (event.repeat || held.has(event.key)) return;
+    held.add(event.key);
+    move(1);
+    if (frame === null) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  });
+  window.addEventListener('keyup', event => {
+    if (held.delete(event.key) && !held.size) stop();
+  });
+  window.addEventListener('blur', stop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
   function rect(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
   }
 
-  // Static reference sprites only. Each character is one world pixel.
+  // Each character is one world pixel.
   function sprite(x, y, rows, colors) {
     rows.forEach((row, j) => [...row].forEach((key, i) => {
       if (colors[key]) rect(x + i, y + j, 1, 1, colors[key]);
     }));
   }
-  function draw() {
+  function resize() {
     const scale = Math.max(1, Math.floor(Math.min(innerWidth, innerHeight) / 128));
     canvas.width = Math.ceil(innerWidth / scale);
     canvas.height = Math.ceil(innerHeight / scale);
     canvas.style.width = canvas.width * scale + 'px';
     canvas.style.height = canvas.height * scale + 'px';
     ctx.imageSmoothingEnabled = false;
+    draw();
+  }
+
+  function draw() {
     const cx = Math.floor(canvas.width / 2) - camera.x;
     const cy = Math.floor(canvas.height / 2) - camera.y;
-    ctx.translate(cx, cy);
+    ctx.setTransform(1, 0, 0, 1, cx, cy);
+    const limitX = Math.max(0, cx - 9);
+    const limitY = Math.max(0, cy - 8);
+    player.x = Math.max(-limitX, Math.min(limitX, player.x));
+    player.y = Math.max(-limitY, Math.min(limitY, player.y));
     rect(-cx, -cy, canvas.width, canvas.height, '#81b65e');
 
     // Keep the same markings in world space on resize.
@@ -63,7 +118,7 @@
       rect(x + 13, y + 6, 4, 3, '#435856');
       rect(x + 13, y + 6, 3, 2, '#bdcbc0');
     }
-    sprite(-9, -8, [
+    sprite(Math.round(player.x) - 9, Math.round(player.y) - 8, [
       '.....oooooooo.....',
       '....obbbbbbbbo....',
       '...oblllllllbbo...',
@@ -83,7 +138,7 @@
     ], {o:'#30343b',b:'#99502e',l:'#df8444',y:'#f5b636',h:'#ffe689',
         t:'#29878b',s:'#efad78',f:'#ffce94'});
   }
-  window.addEventListener('resize', draw);
-  draw();
+  window.addEventListener('resize', resize);
+  resize();
 </script>
 </html>
